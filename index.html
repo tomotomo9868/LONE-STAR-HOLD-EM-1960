@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LONE STAR HOLD'EM 1960 — 4-Max Texas Saloon Poker</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Rye, Playfair Display, Courier Prime, Noto Serif JP, Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Serif+JP:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Rye&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --walnut-dark: #180c07;
+      --saddle-leather: #4e2615;
+      --saddle-dark: #281108;
+      --brass-gold: #d4a638;
+      --brass-bright: #f5d06c;
+      --felt-green: #133827;
+      --felt-deep: #091e14;
+      --card-cream: #f7f1e3;
+      --card-red: #9e1b22;
+      --card-ink: #1a1816;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #110804;
+      /* 1960s テキサス・サルーンの温かいオイルランプ照明＋ウォルナット木目 */
+      background-image:
+        radial-gradient(circle at 50% 28%, rgba(212, 166, 56, 0.17) 0%, rgba(78, 38, 21, 0.25) 46%, rgba(10, 5, 2, 0.97) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 18px
+        );
+      color: #f7f1e3;
+      min-height: 100vh;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .font-western { font-family: 'Rye', 'Playfair Display', serif; }
+    .font-serif-tex { font-family: 'Playfair Display', 'Noto Serif JP', serif; }
+    .font-mono-tex { font-family: 'Courier Prime', monospace; }
+
+    /* サドルレザー＆真鍮ステッチのアームレスト枠 */
+    .leather-rail {
+      background:
+        radial-gradient(rgba(255, 220, 180, 0.05) 1px, transparent 0),
+        linear-gradient(155deg, #5c2d19 0%, #3b190c 52%, #230e06 100%);
+      background-size: 14px 14px, 100% 100%;
+      border: 3px solid #140703;
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.88),
+        0 0 0 2px var(--brass-gold),
+        inset 0 2px 5px rgba(255, 225, 185, 0.24),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    /* ダークフォレストグリーンの織地フェルト面 */
+    .poker-felt {
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 0),
+        radial-gradient(ellipse at 50% 48%, #1a4d36 0%, var(--felt-green) 58%, var(--felt-deep) 100%);
+      background-size: 14px 14px, 100% 100%;
+      border: 3px dashed rgba(212, 166, 56, 0.42);
+      box-shadow:
+        inset 0 0 42px rgba(0, 0, 0, 0.82),
+        0 0 0 2px #1a0b05;
+      position: relative;
+    }
+
+    /* テーブル中央の真鍮ベッティングオーバル */
+    .betting-ring {
+      border: 1.5px solid rgba(212, 166, 56, 0.36);
+      box-shadow:
+        inset 0 0 22px rgba(212, 166, 56, 0.08),
+        0 0 18px rgba(0, 0, 0, 0.35);
+    }
+
+    /* アクティブ手番シートの真鍮発光リング */
+    @keyframes activeTurnPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2.5px #f5d06c, 0 0 18px 2px rgba(245, 208, 108, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 0 3px #fff3c4, 0 0 26px 5px rgba(212, 166, 56, 0.85);
+      }
+    }
+
+    .seat-active-glow {
+      animation: activeTurnPulse 1.3s ease-in-out infinite;
+      border-color: #f5d06c !important;
+    }
+
+    /* 1960s クラシック・クリームトランプカード */
+    .playing-card {
+      background: linear-gradient(145deg, #fbf7ee 0%, var(--card-cream) 65%, #e8dec8 100%);
+      border: 1.5px solid #2a241d;
+      box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.58),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+      position: relative;
+      user-select: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .playing-card::before {
+      content: '';
+      position: absolute;
+      inset: 2.5px;
+      border: 1px solid rgba(158, 27, 34, 0.22);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* 1960s テキサス・ローンスター（一つ星）クリムゾンカードバック */
+    .card-back-lonestar {
+      background-color: #8d1920;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(247, 241, 227, 0.11) 0px, rgba(247, 241, 227, 0.11) 2px, transparent 2px, transparent 6px),
+        repeating-linear-gradient(-45deg, rgba(247, 241, 227, 0.11) 0px, rgba(247, 241, 227, 0.11) 2px, transparent 2px, transparent 6px),
+        radial-gradient(circle at center, #a91f28 0%, #681015 100%);
+      border: 1.5px solid #f7f1e3;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 1.5px #d4a638;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 空のコミュニティカードスロット */
+    .card-slot-empty {
+      border: 1.5px dashed rgba(212, 166, 56, 0.35);
+      background-color: rgba(5, 18, 11, 0.38);
+    }
+
+    /* ショーダウン時の勝利ベスト5枚ゴールドハイライト */
+    @keyframes winnerCardGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 0 2.5px #f5d06c,
+          0 0 18px 3px rgba(245, 208, 108, 0.88),
+          0 7px 15px rgba(0, 0, 0, 0.65);
+        transform: translateY(-4px) scale(1.04);
+      }
+      50% {
+        box-shadow:
+          0 0 0 3px #fff4c7,
+          0 0 26px 7px rgba(212, 166, 56, 0.96),
+          0 9px 18px rgba(0, 0, 0, 0.72);
+        transform: translateY(-6px) scale(1.06);
+      }
+    }
+
+    .card-winner-highlight {
+      animation: winnerCardGlow 1.35s ease-in-out infinite;
+      z-index: 15;
+    }
+
+    .card-dimmed {
+      opacity: 0.48;
+      filter: grayscale(40%);
+    }
+
+    /* カード配布・ショーダウン3Dフリップアニメーション */
+    @keyframes flipRevealAnim {
+      0% {
+        opacity: 0;
+        transform: perspective(400px) rotateY(85deg) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(400px) rotateY(0deg) scale(1);
+      }
+    }
+
+    .anim-flip {
+      animation: flipRevealAnim 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+    }
+
+    /* ポーカーチップ＆真鍮ディーラーボタン */
+    .poker-chip {
+      border-radius: 9999px;
+      border: 2px dashed #f7f1e3;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 1.5px rgba(0, 0, 0, 0.35);
+    }
+
+    .dealer-button {
+      background: radial-gradient(circle at 32% 28%, #fff1b8 0%, #e0b341 55%, #9c7216 100%);
+      color: #1c1208;
+      border: 1.5px solid #2b1a08;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    /* レンジスライダーの真鍮カスタム */
+    input[type="range"].brass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(12, 6, 3, 0.8);
+      height: 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(212, 166, 56, 0.55);
+    }
+    input[type="range"].brass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fff2c2, #d4a638);
+      border: 2px solid #1d100a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+    }
+    input[type="range"].brass-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #fff2c2, #d4a638);
+      border: 2px solid #1d100a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-[#d4a638] selection:text-[#1d100a]">
+
+  <!-- メインコンテナ -->
+  <main class="w-full max-w-5xl mx-auto px-2 sm:px-4 py-2.5 sm:py-4 flex-grow flex flex-col items-center">
+
+    <!-- 1960s フォートワース・サルーン看板ヘッダー -->
+    <header class="w-full bg-gradient-to-r from-[#241108] via-[#3c1c0e] to-[#241108] border-2 border-[#d4a638] rounded-xl px-3 sm:px-5 py-2 sm:py-2.5 mb-2.5 shadow-xl flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <!-- ローンスター紋章 -->
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#8d1920] border-2 border-[#f5d06c] flex items-center justify-center shrink-0 shadow-md">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#f5d06c] fill-current" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[9px] sm:text-[10px] font-mono-tex font-bold tracking-[0.18em] text-[#f5d06c] uppercase">
+              FORT WORTH, TEXAS • 4-MAX SALOON TABLE
+            </span>
+          </div>
+          <h1 class="font-western text-base sm:text-2xl tracking-wider text-[#f7f1e3] leading-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.85)]">
+            LONE STAR HOLD'EM <span class="text-[#f5d06c]">1960</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- ステータス＆コントロールバー -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- ハンド数＆ブラインド表示 -->
+        <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono-tex font-bold mr-0.5">
+          <span class="px-2 py-1 rounded bg-black/55 border border-[#d4a638]/45 text-[#f5d06c]">
+            HAND #<span id="handNumberDisplay">1</span>
+          </span>
+          <span class="px-2 py-1 rounded bg-black/55 border border-[#d4a638]/45 text-emerald-300">
+            $<span id="sbDisplay">10</span>/$<span id="bbDisplay">20</span>
+          </span>
+        </div>
+
+        <!-- 進行速度切替（標準 / 高速） -->
+        <button
+          id="speedToggleBtn"
+          type="button"
+          onclick="toggleGameSpeed()"
+          title="CPUの思考・進行テンポ切り替え"
+          class="px-2 py-1.5 rounded-lg bg-[#1d100a] hover:bg-[#331a0f] border border-[#d4a638]/70 text-[11px] font-bold text-[#f7f1e3] transition-all cursor-pointer"
+        >
+          速度: <span id="speedLabelText" class="text-[#f5d06c]">標準</span>
+        </button>
+
+        <!-- 役一覧ボタン -->
+        <button
+          type="button"
+          onclick="openHandRankModal()"
+          class="px-2 py-1.5 rounded-lg bg-[#1d100a] hover:bg-[#331a0f] border border-[#d4a638]/70 text-[11px] font-bold text-[#f5d06c] transition-all cursor-pointer"
+        >
+          役一覧
+        </button>
+
+        <!-- 効果音トグル -->
+        <button
+          id="soundToggleBtn"
+          type="button"
+          onclick="toggleSound()"
+          aria-label="効果音切り替え"
+          class="p-1.5 rounded-lg bg-[#1d100a] hover:bg-[#331a0f] border border-[#d4a638]/70 text-[#f5d06c] transition-all cursor-pointer"
+        >
+          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden text-stone-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
+          </svg>
+        </button>
+
+        <!-- 新卓リセットボタン -->
+        <button
+          type="button"
+          onclick="resetMatch()"
+          title="全員のチップを$1,000にリセットして最初からやり直す"
+          class="px-2.5 py-1.5 rounded-lg bg-[#8d1920] hover:bg-[#a61e26] border border-[#f5d06c]/80 text-[11px] font-bold text-[#f7f1e3] transition-all cursor-pointer"
+        >
+          新卓
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 4人囲みポーカーテーブル本体 ==================== -->
+    <section class="w-full leather-rail p-2 sm:p-3.5 rounded-2xl sm:rounded-[28px] mb-2.5">
+      <div class="poker-felt rounded-xl sm:rounded-[22px] p-2.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3">
+
+        <!-- 1. 上段シート：CPU 2（石油王 J.R. VANCE - ルースアグレッシブ） -->
+        <div class="flex justify-center">
+          <div id="seatCard_2" class="w-full max-w-sm bg-[#190c06]/90 border-2 border-[#d4a638]/55 rounded-xl p-2 sm:p-2.5 shadow-lg transition-all relative">
+            <!-- BUSTED オーバーレイ -->
+            <div id="bustedOverlay_2" class="hidden absolute inset-0 z-20 bg-black/75 rounded-xl flex items-center justify-center">
+              <span class="px-3 py-1 rounded border-2 border-[#8d1920] bg-[#1a0906] font-western text-sm tracking-widest text-[#e5484d] rotate-[-4deg]">BUSTED OUT</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <!-- プロフィール -->
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-9 h-9 rounded-full bg-[#4a1814] border-2 border-[#f5d06c] flex items-center justify-center text-base shadow-inner">🛢️</div>
+                  <span id="dealerBtn_2" class="hidden dealer-button absolute -bottom-1 -right-1 w-4 h-4 rounded-full font-mono-tex text-[9px] font-black flex items-center justify-center">D</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="text-xs font-black text-[#f7f1e3] truncate">石油王 J.R. VANCE</span>
+                    <span id="posBadge_2" class="hidden text-[9px] font-mono-tex font-bold px-1 rounded bg-[#d4a638]/25 text-[#f5d06c] border border-[#d4a638]/50">SB</span>
+                  </div>
+                  <div class="text-[9px] text-amber-200/70 truncate">強気・ブラフ多用</div>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <span class="poker-chip w-3 h-3 bg-[#8d1920] inline-block shrink-0"></span>
+                    <span id="stackText_2" class="font-mono-tex text-xs sm:text-sm font-bold text-[#f5d06c]">$1,000</span>
+                    <span id="betBadge_2" class="hidden ml-1 font-mono-tex text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-black/75 border border-[#f5d06c]/70 text-white">BET $0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ホールカード2枚 -->
+              <div id="cardsContainer_2" class="flex items-center gap-1 shrink-0"></div>
+            </div>
+
+            <!-- セリフ吹き出し -->
+            <div class="mt-1.5 bg-[#f7f1e3]/95 text-[#1a1816] border border-[#1a1816] rounded-lg px-2.5 py-1 text-[11px] font-extrabold truncate">
+              <span id="quoteText_2">「油田と同じさ、大きく張らなきゃ儲からん！」</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 中段エリア：左（CPU 1 BUCK）・中央（コミュニティカード＆ポット）・右（CPU 3 DOC） -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+
+          <!-- 左シート（モバイルでは2列並びの左）：CPU 1（牧場主 BUCK - タイト堅実） -->
+          <div class="md:col-span-3 order-2 md:order-1">
+            <div id="seatCard_1" class="w-full bg-[#190c06]/90 border-2 border-[#d4a638]/55 rounded-xl p-2 sm:p-2.5 shadow-lg transition-all relative">
+              <div id="bustedOverlay_1" class="hidden absolute inset-0 z-20 bg-black/75 rounded-xl flex items-center justify-center">
+                <span class="px-2.5 py-0.5 rounded border-2 border-[#8d1920] bg-[#1a0906] font-western text-xs tracking-widest text-[#e5484d] rotate-[-4deg]">BUSTED</span>
+              </div>
+
+              <div class="flex md:flex-col items-center md:items-stretch justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="relative shrink-0">
+                    <div class="w-9 h-9 rounded-full bg-[#3d1b0e] border-2 border-[#f5d06c] flex items-center justify-center text-base shadow-inner">🤠</div>
+                    <span id="dealerBtn_1" class="hidden dealer-button absolute -bottom-1 -right-1 w-4 h-4 rounded-full font-mono-tex text-[9px] font-black flex items-center justify-center">D</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="text-xs font-black text-[#f7f1e3] truncate">牧場主 BUCK</span>
+                      <span id="posBadge_1" class="hidden text-[9px] font-mono-tex font-bold px-1 rounded bg-[#d4a638]/25 text-[#f5d06c] border border-[#d4a638]/50">BB</span>
+                    </div>
+                    <div class="text-[9px] text-amber-200/70 truncate">タイト・堅実派</div>
+                    <div class="flex items-center gap-1 mt-0.5 flex-wrap">
+                      <span class="poker-chip w-3 h-3 bg-[#1d4ed8] inline-block shrink-0"></span>
+                      <span id="stackText_1" class="font-mono-tex text-xs sm:text-sm font-bold text-[#f5d06c]">$1,000</span>
+                      <span id="betBadge_1" class="hidden font-mono-tex text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-black/75 border border-[#f5d06c]/70 text-white">BET $0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ホールカード2枚 -->
+                <div id="cardsContainer_1" class="flex items-center justify-center gap-1 shrink-0"></div>
+              </div>
+
+              <div class="mt-1.5 bg-[#f7f1e3]/95 text-[#1a1816] border border-[#1a1816] rounded-lg px-2 py-1 text-[10px] sm:text-[11px] font-extrabold truncate">
+                <span id="quoteText_1">「手堅くいくのがテキサス流さ。」</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中央ボード：メインポット・サイドポット＆コミュニティカード5枚 -->
+          <div class="md:col-span-6 order-1 md:order-2">
+            <div class="py-2.5 px-2 sm:px-3 rounded-2xl betting-ring flex flex-col items-center justify-center bg-black/20">
+              <!-- ストリート＆メインポット・サイドポット表示 -->
+              <div class="flex flex-wrap items-center justify-center gap-1.5 mb-2">
+                <span id="streetBadge" class="px-2 py-0.5 rounded-full bg-[#1a0d07]/95 border border-[#d4a638]/70 font-mono-tex text-[10px] font-bold tracking-widest text-[#f5d06c] uppercase">
+                  PRE-FLOP
+                </span>
+
+                <div class="flex items-center gap-1.5 bg-[#1a0d07]/95 border-2 border-[#f5d06c] px-3 py-0.5 rounded-full shadow-md">
+                  <span class="poker-chip w-3.5 h-3.5 bg-[#d4a638] inline-block"></span>
+                  <span class="text-[10px] font-bold text-amber-200/80">POT</span>
+                  <span id="potAmountText" class="font-mono-tex text-sm sm:text-base font-black text-[#f5d06c]">$30</span>
+                </div>
+
+                <!-- サイドポット発生時バッジ -->
+                <div id="sidePotBadge" class="hidden items-center gap-1 bg-[#8d1920]/95 border border-[#f5d06c] px-2.5 py-0.5 rounded-full shadow-md">
+                  <span class="text-[10px] font-bold text-amber-100">SIDE</span>
+                  <span id="sidePotAmountText" class="font-mono-tex text-xs font-black text-[#f5d06c]">$0</span>
+                </div>
+              </div>
+
+              <!-- コミュニティカード 5枚スロット -->
+              <div id="communityCardsContainer" class="grid grid-cols-5 gap-1 sm:gap-1.5"></div>
+
+              <!-- ライブアクションフィードバナー -->
+              <div class="mt-2 w-full text-center px-2.5 py-1 rounded-lg bg-black/55 border border-[#d4a638]/35">
+                <p id="tableMessageText" class="text-[11px] sm:text-xs font-extrabold text-[#f7f1e3] leading-snug">
+                  4人テーブル開始！あなたのアクションを選択してください
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右シート（モバイルでは2列並びの右）：CPU 3（ギャンブラー DOC - 技巧派スロープレイ） -->
+          <div class="md:col-span-3 order-3">
+            <div id="seatCard_3" class="w-full bg-[#190c06]/90 border-2 border-[#d4a638]/55 rounded-xl p-2 sm:p-2.5 shadow-lg transition-all relative">
+              <div id="bustedOverlay_3" class="hidden absolute inset-0 z-20 bg-black/75 rounded-xl flex items-center justify-center">
+                <span class="px-2.5 py-0.5 rounded border-2 border-[#8d1920] bg-[#1a0906] font-western text-xs tracking-widest text-[#e5484d] rotate-[4deg]">BUSTED</span>
+              </div>
+
+              <div class="flex md:flex-col items-center md:items-stretch justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="relative shrink-0">
+                    <div class="w-9 h-9 rounded-full bg-[#241b35] border-2 border-[#f5d06c] flex items-center justify-center text-base shadow-inner">🕶️</div>
+                    <span id="dealerBtn_3" class="hidden dealer-button absolute -bottom-1 -right-1 w-4 h-4 rounded-full font-mono-tex text-[9px] font-black flex items-center justify-center">D</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <span class="text-xs font-black text-[#f7f1e3] truncate">ギャンブラー DOC</span>
+                      <span id="posBadge_3" class="hidden text-[9px] font-mono-tex font-bold px-1 rounded bg-[#d4a638]/25 text-[#f5d06c] border border-[#d4a638]/50">UTG</span>
+                    </div>
+                    <div class="text-[9px] text-amber-200/70 truncate">技巧派・罠師</div>
+                    <div class="flex items-center gap-1 mt-0.5 flex-wrap">
+                      <span class="poker-chip w-3 h-3 bg-[#7e22ce] inline-block shrink-0"></span>
+                      <span id="stackText_3" class="font-mono-tex text-xs sm:text-sm font-bold text-[#f5d06c]">$1,000</span>
+                      <span id="betBadge_3" class="hidden font-mono-tex text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-black/75 border border-[#f5d06c]/70 text-white">BET $0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ホールカード2枚 -->
+                <div id="cardsContainer_3" class="flex items-center justify-center gap-1 shrink-0"></div>
+              </div>
+
+              <div class="mt-1.5 bg-[#f7f1e3]/95 text-[#1a1816] border border-[#1a1816] rounded-lg px-2 py-1 text-[10px] sm:text-[11px] font-extrabold truncate">
+                <span id="quoteText_3">「ポーカーは心理戦さ、じっくりいこう。」</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3. 下段シート：あなた (YOU) -->
+        <div class="flex justify-center">
+          <div id="seatCard_0" class="w-full max-w-lg bg-[#16261d]/95 border-2 border-[#f5d06c]/80 rounded-xl p-2.5 sm:p-3 shadow-xl transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <!-- プレイヤー情報 -->
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-10 h-10 rounded-full bg-[#12422c] border-2 border-[#f5d06c] flex items-center justify-center text-lg shadow-inner">🎩</div>
+                  <span id="dealerBtn_0" class="dealer-button absolute -bottom-1 -right-1 w-5 h-5 rounded-full font-mono-tex text-[10px] font-black flex items-center justify-center">D</span>
+                </div>
+
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs sm:text-sm font-black text-[#f7f1e3]">あなた (YOU)</span>
+                    <span id="posBadge_0" class="text-[9px] font-mono-tex font-bold px-1.5 py-0.2 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/50">DEALER</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                    <span class="poker-chip w-3.5 h-3.5 bg-[#059669] inline-block shrink-0"></span>
+                    <span id="stackText_0" class="font-mono-tex text-sm sm:text-base font-bold text-[#f5d06c]">$1,000</span>
+                    <span id="betBadge_0" class="hidden font-mono-tex text-[11px] font-bold px-2 py-0.2 rounded-full bg-black/75 border border-emerald-400/75 text-emerald-200">BET $0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 自分のホールカード2枚＋現在の役リアルタイムバッジ -->
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div id="playerHandRankBadge" class="px-2.5 py-1 rounded-lg bg-[#1a0d07]/95 border border-[#f5d06c]/75 text-center shadow-md">
+                  <div class="text-[8px] font-mono-tex font-bold tracking-wider text-amber-200/75 uppercase">YOUR HAND</div>
+                  <div id="playerHandRankText" class="text-[11px] sm:text-xs font-black text-[#f5d06c]">ハイカード</div>
+                </div>
+
+                <div id="cardsContainer_0" class="flex items-center gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== アクションコントロールパネル ==================== -->
+    <section class="w-full bg-[#241109]/95 border-2 border-[#d4a638]/75 rounded-2xl p-2.5 sm:p-3.5 shadow-xl">
+
+      <!-- プレイ中ベッティングパネル -->
+      <div id="actionControlsPanel" class="space-y-2.5">
+        <!-- レイズ額スライダー＆プリセット -->
+        <div id="raiseSizingBar" class="bg-black/45 border border-[#d4a638]/35 rounded-xl p-2 sm:p-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+            <span class="text-[11px] sm:text-xs font-bold text-amber-200/85">ベット / レイズ合計額：</span>
+            <div class="flex items-center gap-1 sm:gap-1.5">
+              <button type="button" onclick="setRaisePreset('min')" class="px-2 py-1 rounded bg-[#3b1c0e] hover:bg-[#522815] border border-[#d4a638]/55 text-[10px] sm:text-xs font-mono-tex font-bold text-[#f5d06c] cursor-pointer">MIN</button>
+              <button type="button" onclick="setRaisePreset('half')" class="px-2 py-1 rounded bg-[#3b1c0e] hover:bg-[#522815] border border-[#d4a638]/55 text-[10px] sm:text-xs font-mono-tex font-bold text-[#f5d06c] cursor-pointer">1/2 POT</button>
+              <button type="button" onclick="setRaisePreset('pot')" class="px-2 py-1 rounded bg-[#3b1c0e] hover:bg-[#522815] border border-[#d4a638]/55 text-[10px] sm:text-xs font-mono-tex font-bold text-[#f5d06c] cursor-pointer">POT</button>
+              <button type="button" onclick="setRaisePreset('allin')" class="px-2 py-1 rounded bg-[#8d1920] hover:bg-[#a81e27] border border-[#f5d06c]/75 text-[10px] sm:text-xs font-mono-tex font-bold text-white cursor-pointer">ALL-IN</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <input
+              id="raiseSlider"
+              type="range"
+              min="40"
+              max="1000"
+              step="10"
+              value="40"
+              oninput="onRaiseSliderChange(this.value)"
+              class="brass-slider flex-1"
+            >
+            <div class="bg-[#120905] border border-[#f5d06c] rounded-lg px-2.5 py-1 font-mono-tex text-xs sm:text-sm font-black text-[#f5d06c] min-w-[78px] text-right">
+              $<span id="raiseAmountLabel">40</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- メイン3アクションボタン -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <button
+            id="foldBtn"
+            type="button"
+            onclick="handlePlayerFold()"
+            class="py-3 px-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border-2 border-stone-500 font-black text-xs sm:text-base shadow-md active:scale-[0.98] transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          >
+            フォールド
+          </button>
+
+          <button
+            id="callCheckBtn"
+            type="button"
+            onclick="handlePlayerCallOrCheck()"
+            class="py-3 px-2 rounded-xl bg-[#133827] hover:bg-[#1a4d36] text-[#f7f1e3] border-2 border-emerald-400/80 font-black text-xs sm:text-base shadow-md active:scale-[0.98] transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          >
+            コール $20
+          </button>
+
+          <button
+            id="raiseBtn"
+            type="button"
+            onclick="handlePlayerRaise()"
+            class="py-3 px-2 rounded-xl bg-gradient-to-b from-[#d4a638] to-[#a87e1e] hover:from-[#e6b949] hover:to-[#b88b24] text-[#1a0d07] border-2 border-[#fff0b8] font-black text-xs sm:text-base shadow-md active:scale-[0.98] transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          >
+            レイズ $40
+          </button>
+        </div>
+      </div>
+
+      <!-- ハンド終了後の「次のハンドへ」パネル -->
+      <div id="nextHandPanel" class="hidden">
+        <button
+          id="nextHandBtn"
+          type="button"
+          onclick="startNextHand()"
+          class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#8d1920] via-[#b02029] to-[#8d1920] hover:brightness-110 text-[#f7f1e3] border-2 border-[#f5d06c] font-serif-tex text-base sm:text-lg font-black tracking-wide shadow-lg active:scale-[0.99] transition-all cursor-pointer"
+        >
+          次のハンドを配る（NEXT HAND） ▶
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== 役一覧確認モーダル ==================== -->
+  <div
+    id="handRankModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-lg bg-[#241109] border-2 border-[#f5d06c] rounded-2xl p-5 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-[#d4a638]/40 pb-3 mb-3">
+        <div>
+          <span class="text-[10px] font-mono-tex font-bold tracking-widest text-[#f5d06c] uppercase">POKER HAND RANKINGS</span>
+          <h2 class="font-serif-tex text-xl font-black text-[#f7f1e3]">ポーカー役一覧（強い順）</h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeHandRankModal()"
+          class="w-8 h-8 rounded-lg bg-black/50 border border-[#d4a638]/50 text-[#f5d06c] font-bold hover:bg-[#8d1920] hover:text-white cursor-pointer"
+        >✕</button>
+      </div>
+
+      <div class="overflow-y-auto space-y-2 pr-1 text-xs sm:text-sm">
+        <div class="p-2.5 rounded-lg bg-black/45 border border-[#f5d06c]/50 flex justify-between items-center">
+          <div><strong class="text-[#f5d06c]">1. ロイヤルフラッシュ</strong><span class="block text-[11px] text-amber-100/75">同じスートの A・K・Q・J・10</span></div>
+          <span class="font-mono-tex text-xs text-[#f5d06c]">A♠ K♠ Q♠ J♠ 10♠</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">2. ストレートフラッシュ</strong><span class="block text-[11px] text-amber-100/75">同じスートで数字が5枚連続</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">9♥ 8♥ 7♥ 6♥ 5♥</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">3. フォーカード</strong><span class="block text-[11px] text-amber-100/75">同じ数字が4枚揃う</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">K♠ K♥ K♦ K♣ 3♠</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">4. フルハウス</strong><span class="block text-[11px] text-amber-100/75">スリーカード＋ワンペア</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">Q♠ Q♥ Q♦ 7♣ 7♠</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">5. フラッシュ</strong><span class="block text-[11px] text-amber-100/75">数字に関係なく同じスートが5枚</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">A♦ J♦ 8♦ 5♦ 2♦</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">6. ストレート</strong><span class="block text-[11px] text-amber-100/75">スート不問で数字が5枚連続（A-2-3-4-5も有効）</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">8♠ 7♦ 6♣ 5♥ 4♠</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">7. スリーカード</strong><span class="block text-[11px] text-amber-100/75">同じ数字が3枚揃う</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">J♠ J♥ J♦ 9♣ 4♠</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">8. ツーペア</strong><span class="block text-[11px] text-amber-100/75">同じ数字のペアが2組</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">10♠ 10♦ 6♣ 6♥ A♠</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">9. ワンペア</strong><span class="block text-[11px] text-amber-100/75">同じ数字のペアが1組</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">A♥ A♣ K♦ 8♠ 3♣</span>
+        </div>
+        <div class="p-2.5 rounded-lg bg-black/40 border border-white/10 flex justify-between items-center">
+          <div><strong class="text-white">10. ハイカード</strong><span class="block text-[11px] text-amber-100/75">役なし（一番強い数字で勝負）</span></div>
+          <span class="font-mono-tex text-xs text-amber-200">A♠ Q♦ 9♣ 6♥ 2♠</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4人テーブル最終決着リザルトモーダル ==================== -->
+  <div
+    id="matchResultModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-md bg-gradient-to-b from-[#2e160c] to-[#170a05] border-3 border-[#f5d06c] rounded-2xl p-6 sm:p-8 text-center shadow-2xl">
+      <div id="matchResultBadge" class="inline-block px-3.5 py-1 rounded-full bg-[#8d1920] border border-[#f5d06c] font-mono-tex text-xs font-bold tracking-widest text-[#f5d06c] uppercase mb-2">
+        TABLE CHAMPION
+      </div>
+
+      <h2 id="matchResultTitle" class="font-serif-tex text-3xl sm:text-4xl font-black text-[#f7f1e3] mb-1.5">
+        4人テーブル完全制覇！
+      </h2>
+
+      <p id="matchResultSub" class="text-xs sm:text-sm font-bold text-amber-200/85 mb-5">
+        テキサスの猛者3人をすべて破り、テーブルの全チップ($4,000)を制覇しました！
+      </p>
+
+      <div class="bg-black/55 border border-[#d4a638]/50 rounded-xl p-4 mb-6 space-y-2 text-xs sm:text-sm">
+        <div class="flex justify-between border-b border-white/10 pb-1.5">
+          <span class="text-amber-200/75 font-bold">決着ハンド数</span>
+          <span id="resTotalHands" class="font-mono-tex font-bold text-[#f5d06c]">18 ハンド</span>
+        </div>
+        <div class="flex justify-between border-b border-white/10 pb-1.5">
+          <span class="text-amber-200/75 font-bold">最大獲得ポット</span>
+          <span id="resMaxPot" class="font-mono-tex font-bold text-emerald-400">$1,240</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-amber-200/75 font-bold">今卓の最高完成役</span>
+          <span id="resBestHand" class="font-black text-[#f7f1e3]">フルハウス</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          type="button"
+          onclick="resetMatch()"
+          class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-b from-[#d4a638] to-[#a87e1e] hover:brightness-110 text-[#1a0d07] border-2 border-[#fff0b8] font-black text-sm shadow-lg active:scale-[0.98] transition-all cursor-pointer"
+        >
+          新卓でもう一度遊ぶ
+        </button>
+
+        <a
+          id="shareMatchXBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 py-3.5 px-5 rounded-xl bg-[#8d1920] hover:bg-[#a61e26] text-[#f7f1e3] border-2 border-[#f5d06c] font-bold text-sm shadow-lg active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+          </svg>
+          <span>結果をXでポスト</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター -->
+  <footer class="w-full py-2 px-4 text-center text-[10px] font-mono-tex text-amber-200/45">
+    LONE STAR HOLD'EM 1960 • 4-MAX FORT WORTH SALOON • NO ADS
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 定数・トランプ・4席プレイヤー定義
+    // =========================================================================
+    const SUITS = ['s', 'h', 'd', 'c'];
+    const SUIT_SYMBOLS = { s: '♠', h: '♥', d: '♦', c: '♣' };
+    const RANK_LABELS = {
+      2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9', 10: '10',
+      11: 'J', 12: 'Q', 13: 'K', 14: 'A'
+    };
+
+    const HAND_CATEGORY_NAMES = [
+      'ハイカード',
+      'ワンペア',
+      'ツーペア',
+      'スリーカード',
+      'ストレート',
+      'フラッシュ',
+      'フルハウス',
+      'フォーカード',
+      'ストレートフラッシュ',
+      'ロイヤルフラッシュ'
+    ];
+
+    const INITIAL_STACK = 1000;
+
+    // 時計回り座席順：0(下:あなた) -> 1(左:BUCK) -> 2(上:J.R. VANCE) -> 3(右:DOC)
+    const SEAT_TEMPLATES = [
+      {
+        id: 0,
+        name: 'あなた (YOU)',
+        isHuman: true
+      },
+      {
+        id: 1,
+        name: '牧場主 BUCK',
+        isHuman: false,
+        vpipThreshold: 0.44,    // タイト堅実（上位44%のハンドのみ参加）
+        raiseThreshold: 0.78,
+        bluffRate: 0.12,
+        callAggression: 0.48,
+        slowPlayRate: 0.05,
+        quotes: {
+          fold: ['「無理な牛は追わない主義さ。」', '「今回は降りておこう。」', '「そのベットには見合わないな。」'],
+          check: ['「チェックだ。次の札を見よう。」', '「様子見と行こうか。」'],
+          call: ['「よし、コールだ。受けて立つ。」', '「妥当な賭け金だな、ついていく。」'],
+          raise: ['「いい手が入った。レイズだ。」', '「ここは勝負どころ、上乗せしよう。」'],
+          allin: ['「全財産を懸ける価値がある！オールイン！」'],
+          win: ['「堅実さが最後にモノを言うのさ。」'],
+          lose: ['「見事な手だ…参ったよ。」']
+        }
+      },
+      {
+        id: 2,
+        name: '石油王 J.R. VANCE',
+        isHuman: false,
+        vpipThreshold: 0.76,    // ルースアグレッシブ（積極レイズ＆ブラフ）
+        raiseThreshold: 0.54,
+        bluffRate: 0.36,
+        callAggression: 0.70,
+        slowPlayRate: 0.04,
+        quotes: {
+          fold: ['「ちっ、今回は油田を外したか。」', '「まあいい、次のハンドで倍返しだ！」'],
+          check: ['「チェックだ。誰か大きく張ってこい！」', '「静かな立ち上がりだな。」'],
+          call: ['「はした金だ、コールしてやるよ！」', '「面白くなってきたな、乗ったぞ！」'],
+          raise: ['「テキサスの石油王を舐めるなよ！レイズだ！」', '「倍プッシュだ！ビビって降りるか？」'],
+          allin: ['「一発大油田を掘り当てるぜ！オールインだ！」'],
+          win: ['「ガハハ！度胸の差が出たな！」'],
+          lose: ['「ぐぬぬ…次の油田で取り返す！」']
+        }
+      },
+      {
+        id: 3,
+        name: 'ギャンブラー DOC',
+        isHuman: false,
+        vpipThreshold: 0.58,    // 技巧派・スロープレイ＆トラップ
+        raiseThreshold: 0.70,
+        bluffRate: 0.25,
+        callAggression: 0.58,
+        slowPlayRate: 0.48,
+        quotes: {
+          fold: ['「フッ…確率に合わん賭けはしない。」', '「まだその時ではないな。降りよう。」'],
+          check: ['「お先にどうぞ、じっくり拝見しよう。」', '「チェックだ…罠か本物か見極めよう。」'],
+          call: ['「興味深いベットだ…コールしておこう。」', '「オッズは悪くない、ついていこう。」'],
+          raise: ['「計算通りだ。少し吊り上げようか。」', '「そろそろ本性を現そう…レイズだ。」'],
+          allin: ['「すべてお見通しだ。オールインで幕を引こう。」'],
+          win: ['「ポーカーは札ではなく人間を読むゲームさ。」'],
+          lose: ['「ほう…私の読みを上回るとはね。」']
+        }
+      }
+    ];
+
+    // =========================================================================
+    // ゲーム状態変数
+    // =========================================================================
+    let players = [];
+    let dealerSeatIndex = 0;         // 現在のディーラーボタン(D)座席
+    let handNumber = 0;
+    let deck = [];
+    let communityCards = [];
+    let street = 'preflop';          // 'preflop' | 'flop' | 'turn' | 'river' | 'showdown' | 'ended'
+    let activeTurnSeat = -1;
+    let currentHighestBet = 0;
+    let minRaiseIncrement = 20;
+    let revealAllShowdown = false;
+    let winningCardIds = new Set();
+
+    let isFastSpeed = false;         // false: 標準(650ms) / true: 高速(240ms)
+    let soundEnabled = true;
+    let isBusy = false;
+    let actionTimer = null;
+
+    // 統計記録
+    let maxPotWonByPlayer = 0;
+    let bestHandCategoryByPlayer = -1;
+    let bestHandNameByPlayer = 'なし';
+
+    // =========================================================================
+    // Web Audio API サウンド合成エンジン
+    // =========================================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playCardSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const bufferSize = ctx.sampleRate * 0.06;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.016));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1450, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+      } catch (e) {}
+    }
+
+    function playChipSound(count = 2) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const hits = Math.min(count, 4);
+        for (let i = 0; i < hits; i++) {
+          const t = ctx.currentTime + i * 0.04;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2400 + i * 190, t);
+          osc.frequency.exponentialRampToValueAtTime(1550, t + 0.045);
+
+          gain.gain.setValueAtTime(0.13, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.055);
+        }
+      } catch (e) {}
+    }
+
+    function playWinJingle() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const t = ctx.currentTime + idx * 0.085;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.27);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // デッキ＆7枚最強5枚役判定エンジン
+    // =========================================================================
+
+    function createShuffledDeck() {
+      const d = [];
+      for (const suit of SUITS) {
+        for (let rank = 2; rank <= 14; rank++) {
+          d.push({ id: `${rank}${suit}`, rank, suit });
+        }
+      }
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+      return d;
+    }
+
+    function evaluate5Cards(cards) {
+      const sorted = [...cards].sort((a, b) => b.rank - a.rank);
+      const ranks = sorted.map(c => c.rank);
+      const suits = sorted.map(c => c.suit);
+
+      const isFlush = suits.every(s => s === suits[0]);
+
+      let isStraight = false;
+      let straightHigh = 0;
+      const uniqueRanks = [...new Set(ranks)];
+      if (uniqueRanks.length === 5) {
+        if (ranks[0] - ranks[4] === 4) {
+          isStraight = true;
+          straightHigh = ranks[0];
+        } else if (
+          ranks[0] === 14 &&
+          ranks[1] === 5 &&
+          ranks[2] === 4 &&
+          ranks[3] === 3 &&
+          ranks[4] === 2
+        ) {
+          isStraight = true;
+          straightHigh = 5;
+        }
+      }
+
+      const countMap = new Map();
+      for (const r of ranks) {
+        countMap.set(r, (countMap.get(r) || 0) + 1);
+      }
+
+      const groups = [...countMap.entries()].sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return b[0] - a[0];
+      });
+
+      let category = 0;
+      let tieBreakers = [];
+
+      if (isStraight && isFlush) {
+        category = straightHigh === 14 ? 9 : 8;
+        tieBreakers = [straightHigh];
+      } else if (groups[0][1] === 4) {
+        category = 7;
+        tieBreakers = [groups[0][0], groups[1][0]];
+      } else if (groups[0][1] === 3 && groups[1][1] === 2) {
+        category = 6;
+        tieBreakers = [groups[0][0], groups[1][0]];
+      } else if (isFlush) {
+        category = 5;
+        tieBreakers = ranks;
+      } else if (isStraight) {
+        category = 4;
+        tieBreakers = [straightHigh];
+      } else if (groups[0][1] === 3) {
+        category = 3;
+        tieBreakers = [groups[0][0], groups[1][0], groups[2][0]];
+      } else if (groups[0][1] === 2 && groups[1][1] === 2) {
+        category = 2;
+        tieBreakers = [groups[0][0], groups[1][0], groups[2][0]];
+      } else if (groups[0][1] === 2) {
+        category = 1;
+        tieBreakers = [groups[0][0], groups[1][0], groups[2][0], groups[3][0]];
+      } else {
+        category = 0;
+        tieBreakers = ranks;
+      }
+
+      let score = category * Math.pow(15, 5);
+      for (let i = 0; i < tieBreakers.length; i++) {
+        score += tieBreakers[i] * Math.pow(15, 4 - i);
+      }
+
+      return {
+        category,
+        name: HAND_CATEGORY_NAMES[category],
+        score,
+        best5: sorted
+      };
+    }
+
+    function evaluateBestHand(allCards) {
+      if (allCards.length < 5) {
+        const sorted = [...allCards].sort((a, b) => b.rank - a.rank);
+        const isPair = sorted.length === 2 && sorted[0].rank === sorted[1].rank;
+        return {
+          category: isPair ? 1 : 0,
+          name: isPair ? `ワンペア（${RANK_LABELS[sorted[0].rank]}）` : `ハイカード（${RANK_LABELS[sorted[0].rank]}）`,
+          score: 0,
+          best5: sorted
+        };
+      }
+
+      const n = allCards.length;
+      let bestEval = null;
+
+      for (let i = 0; i < n - 4; i++) {
+        for (let j = i + 1; j < n - 3; j++) {
+          for (let k = j + 1; k < n - 2; k++) {
+            for (let l = k + 1; l < n - 1; l++) {
+              for (let m = l + 1; m < n; m++) {
+                const combo = [allCards[i], allCards[j], allCards[k], allCards[l], allCards[m]];
+                const ev = evaluate5Cards(combo);
+                if (!bestEval || ev.score > bestEval.score) {
+                  bestEval = ev;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return bestEval;
+    }
+
+    function evaluatePreflopStrength(c1, c2) {
+      const high = Math.max(c1.rank, c2.rank);
+      const low = Math.min(c1.rank, c2.rank);
+      const isPair = high === low;
+      const isSuited = c1.suit === c2.suit;
+      const gap = high - low;
+
+      let strength = 0;
+      if (isPair) {
+        strength = 0.48 + (high / 14) * 0.50;
+      } else {
+        strength = (high * 1.6 + low) / 38;
+        if (isSuited) strength += 0.08;
+        if (gap === 1) strength += 0.06;
+        else if (gap === 2) strength += 0.03;
+        else if (gap >= 4) strength -= 0.05;
+      }
+      return Math.max(0.05, Math.min(0.99, strength));
+    }
+
+    function evaluateDrawBonus(cards) {
+      if (cards.length < 5 || cards.length >= 7) return 0;
+      let bonus = 0;
+
+      const suitCounts = {};
+      for (const c of cards) {
+        suitCounts[c.suit] = (suitCounts[c.suit] || 0) + 1;
+      }
+      if (Object.values(suitCounts).some(cnt => cnt === 4)) bonus += 0.15;
+
+      const ranks = [...new Set(cards.map(c => c.rank))].sort((a, b) => a - b);
+      for (let i = 0; i <= ranks.length - 4; i++) {
+        if (ranks[i + 3] - ranks[i] === 3) {
+          bonus += 0.12;
+          break;
+        }
+      }
+      return bonus;
+    }
+
+    // =========================================================================
+    // 座席・ブラインド・ポット計算ヘルパー
+    // =========================================================================
+
+    function getCurrentBlinds() {
+      // 6ハンドごとにブラインドレベル上昇（$10/$20 → $15/$30 → $25/$50 → $40/$80 → $60/$120）
+      const level = Math.floor((Math.max(1, handNumber) - 1) / 6);
+      const levels = [
+        { sb: 10, bb: 20 },
+        { sb: 15, bb: 30 },
+        { sb: 25, bb: 50 },
+        { sb: 40, bb: 80 },
+        { sb: 60, bb: 120 },
+        { sb: 100, bb: 200 }
+      ];
+      return levels[Math.min(level, levels.length - 1)];
+    }
+
+    function getNextAliveSeat(fromSeat) {
+      for (let offset = 1; offset <= 4; offset++) {
+        const idx = (fromSeat + offset) % 4;
+        if (!players[idx].busted) return idx;
+      }
+      return -1;
+    }
+
+    function getNextActionableSeat(fromSeat) {
+      for (let offset = 1; offset <= 4; offset++) {
+        const idx = (fromSeat + offset) % 4;
+        const p = players[idx];
+        if (!p.busted && !p.folded && !p.allIn) return idx;
+      }
+      return -1;
+    }
+
+    function getAlivePlayers() {
+      return players.filter(p => !p.busted);
+    }
+
+    function getInHandPlayers() {
+      return players.filter(p => !p.busted && !p.folded);
+    }
+
+    function getActionablePlayers() {
+      return players.filter(p => !p.busted && !p.folded && !p.allIn);
+    }
+
+    /**
+     * 全員の totalHandBet からメインポット＆サイドポット一覧を構築する
+     */
+    function calculatePotBreakdown() {
+      const contributors = players.filter(p => p.totalHandBet > 0);
+      if (contributors.length === 0) return [];
+
+      const uniqueLevels = [...new Set(contributors.map(p => p.totalHandBet))].sort((a, b) => a - b);
+      const pots = [];
+      let prevLevel = 0;
+
+      for (const level of uniqueLevels) {
+        const slice = level - prevLevel;
+        if (slice <= 0) continue;
+
+        let amount = 0;
+        const eligibleSeatIds = [];
+
+        for (const p of players) {
+          if (p.totalHandBet >= level) {
+            amount += slice;
+            if (!p.busted && !p.folded) {
+              eligibleSeatIds.push(p.id);
+            }
+          } else if (p.totalHandBet > prevLevel) {
+            amount += (p.totalHandBet - prevLevel);
+          }
+        }
+
+        if (amount > 0) {
+          pots.push({ amount, eligibleSeatIds });
+        }
+        prevLevel = level;
+      }
+
+      return pots;
+    }
+
+    function getTotalPotAmount() {
+      return players.reduce((sum, p) => sum + p.totalHandBet, 0);
+    }
+
+    // =========================================================================
+    // マッチ初期化＆ハンド開始進行
+    // =========================================================================
+
+    function resetMatch() {
+      if (actionTimer) clearTimeout(actionTimer);
+      players = SEAT_TEMPLATES.map(tpl => ({
+        ...tpl,
+        stack: INITIAL_STACK,
+        cards: [],
+        streetBet: 0,
+        totalHandBet: 0,
+        folded: false,
+        allIn: false,
+        busted: false,
+        hasActed: false,
+        positionLabel: ''
+      }));
+
+      dealerSeatIndex = 0;
+      handNumber = 0;
+      maxPotWonByPlayer = 0;
+      bestHandCategoryByPlayer = -1;
+      bestHandNameByPlayer = 'なし';
+
+      closeMatchResultModal();
+      startNextHand();
+    }
+
+    function startNextHand() {
+      if (actionTimer) clearTimeout(actionTimer);
+
+      // 自分が破産 or 他のCPU3人全員が破産したらマッチ終了
+      const alive = getAlivePlayers();
+      if (players[0].busted || alive.length <= 1) {
+        showMatchResultModal();
+        return;
+      }
+
+      handNumber++;
+      if (handNumber > 1) {
+        dealerSeatIndex = getNextAliveSeat(dealerSeatIndex);
+      } else if (players[dealerSeatIndex].busted) {
+        dealerSeatIndex = getNextAliveSeat(dealerSeatIndex);
+      }
+
+      const { sb, bb } = getCurrentBlinds();
+      deck = createShuffledDeck();
+      communityCards = [];
+      revealAllShowdown = false;
+      winningCardIds = new Set();
+      street = 'preflop';
+      isBusy = false;
+
+      // 各プレイヤー状態リセット＆カード2枚配布
+      for (const p of players) {
+        p.cards = p.busted ? [] : [deck.pop(), deck.pop()];
+        p.streetBet = 0;
+        p.totalHandBet = 0;
+        p.folded = p.busted;
+        p.allIn = false;
+        p.hasActed = false;
+        p.positionLabel = '';
+      }
+
+      // 生存人数に応じた正規ブラインド座席決定
+      let sbSeat = -1;
+      let bbSeat = -1;
+      let firstPreflopActor = -1;
+
+      if (alive.length === 2) {
+        // ヘッズアップ特別ルール：DがSB、相手がBB、プリフロップはDから行動
+        sbSeat = dealerSeatIndex;
+        bbSeat = getNextAliveSeat(sbSeat);
+        firstPreflopActor = sbSeat;
+
+        players[sbSeat].positionLabel = 'D / SB';
+        players[bbSeat].positionLabel = 'BB';
+      } else {
+        // 3〜4人テーブル：Dの左隣がSB、その左隣がBB、さらに左隣(UTG)から行動
+        sbSeat = getNextAliveSeat(dealerSeatIndex);
+        bbSeat = getNextAliveSeat(sbSeat);
+        firstPreflopActor = getNextAliveSeat(bbSeat);
+
+        players[dealerSeatIndex].positionLabel = 'D';
+        players[sbSeat].positionLabel = 'SB';
+        players[bbSeat].positionLabel = 'BB';
+        if (alive.length === 4) {
+          players[firstPreflopActor].positionLabel = 'UTG';
+        }
+      }
+
+      // SB・BB ブラインド強制ベット徴収
+      postBlind(sbSeat, sb);
+      postBlind(bbSeat, bb);
+
+      currentHighestBet = Math.max(players[sbSeat].streetBet, players[bbSeat].streetBet);
+      minRaiseIncrement = bb;
+
+      playCardSound();
+      playChipSound(2);
+
+      document.getElementById('nextHandPanel').classList.add('hidden');
+      document.getElementById('actionControlsPanel').classList.remove('hidden');
+
+      // 最初に行動可能な座席を探索
+      let startSeat = firstPreflopActor;
+      if (players[startSeat].allIn) {
+        startSeat = getNextActionableSeat(startSeat);
+      }
+
+      activeTurnSeat = startSeat;
+      updateAllUI();
+
+      // もしブラインド徴収時点でアクション可能なプレイヤーが1人以下なら自動ランアウト
+      if (getActionablePlayers().length <= 1 || activeTurnSeat === -1) {
+        runOutRemainingBoard();
+        return;
+      }
+
+      if (activeTurnSeat === 0) {
+        setTableMessage('あなたの番です（コール / レイズ / フォールド）');
+      } else {
+        setTableMessage(`${players[activeTurnSeat].name} が思考中...`);
+        scheduleCpuTurn(activeTurnSeat);
+      }
+    }
+
+    function postBlind(seatIdx, amount) {
+      const p = players[seatIdx];
+      const actual = Math.min(p.stack, amount);
+      p.stack -= actual;
+      p.streetBet += actual;
+      p.totalHandBet += actual;
+      if (p.stack === 0) {
+        p.allIn = true;
+      }
+    }
+
+    // =========================================================================
+    // プレイヤー（座席0）アクション処理
+    // =========================================================================
+
+    function handlePlayerFold() {
+      if (activeTurnSeat !== 0 || isBusy || street === 'ended' || street === 'showdown') return;
+      const p = players[0];
+      p.folded = true;
+      p.hasActed = true;
+      activeTurnSeat = -1;
+
+      setTableMessage('あなたはフォールドしました。');
+      advanceTurnAfterAction(0);
+    }
+
+    function handlePlayerCallOrCheck() {
+      if (activeTurnSeat !== 0 || isBusy || street === 'ended' || street === 'showdown') return;
+      const p = players[0];
+      const toCall = Math.max(0, currentHighestBet - p.streetBet);
+
+      if (toCall === 0) {
+        p.hasActed = true;
+        playCardSound();
+        setTableMessage('あなたはチェックしました。');
+      } else {
+        const pay = Math.min(p.stack, toCall);
+        p.stack -= pay;
+        p.streetBet += pay;
+        p.totalHandBet += pay;
+        if (p.stack === 0) p.allIn = true;
+        p.hasActed = true;
+
+        playChipSound(2);
+        const label = p.allIn ? `オールイン・コール（$${pay.toLocaleString()}）` : `コール（$${pay.toLocaleString()}）`;
+        setTableMessage(`あなたは ${label} しました。`);
+      }
+
+      activeTurnSeat = -1;
+      advanceTurnAfterAction(0);
+    }
+
+    function handlePlayerRaise() {
+      if (activeTurnSeat !== 0 || isBusy || street === 'ended' || street === 'showdown') return;
+      const p = players[0];
+      const slider = document.getElementById('raiseSlider');
+      const targetTotal = parseInt(slider.value, 10);
+      const maxTotal = p.streetBet + p.stack;
+      const clampedTotal = Math.min(maxTotal, Math.max(p.streetBet + 1, targetTotal));
+      const added = clampedTotal - p.streetBet;
+
+      if (added <= 0) return;
+
+      const isFullRaise = (clampedTotal - currentHighestBet) >= minRaiseIncrement;
+      if (clampedTotal > currentHighestBet) {
+        if (isFullRaise) {
+          minRaiseIncrement = clampedTotal - currentHighestBet;
+        }
+        currentHighestBet = clampedTotal;
+        // レイズが行われたので、他のアクティブプレイヤーの hasActed をリセット
+        for (const other of players) {
+          if (other.id !== 0 && !other.busted && !other.folded && !other.allIn) {
+            other.hasActed = false;
+          }
+        }
+      }
+
+      p.stack -= added;
+      p.streetBet = clampedTotal;
+      p.totalHandBet += added;
+      if (p.stack === 0) p.allIn = true;
+      p.hasActed = true;
+
+      playChipSound(3);
+      const actionStr = p.allIn
+        ? `オールイン（合計 $${p.streetBet.toLocaleString()}）`
+        : (currentHighestBet === added ? `ベット $${p.streetBet.toLocaleString()}` : `レイズ（合計 $${p.streetBet.toLocaleString()}）`);
+      setTableMessage(`あなたは ${actionStr} しました！`);
+
+      activeTurnSeat = -1;
+      advanceTurnAfterAction(0);
+    }
+
+    // =========================================================================
+    // CPU 3人（BUCK / J.R. VANCE / DOC）のAI思考エンジン
+    // =========================================================================
+
+    function scheduleCpuTurn(seatIdx) {
+      isBusy = true;
+      updateAllUI();
+
+      const delay = isFastSpeed ? 260 : 680;
+      actionTimer = setTimeout(() => {
+        isBusy = false;
+        executeCpuTurn(seatIdx);
+      }, delay);
+    }
+
+    function executeCpuTurn(seatIdx) {
+      if (street === 'ended' || street === 'showdown') return;
+      const cpu = players[seatIdx];
+      if (!cpu || cpu.busted || cpu.folded || cpu.allIn) {
+        advanceTurnAfterAction(seatIdx);
+        return;
+      }
+
+      const { bb } = getCurrentBlinds();
+      const toCall = Math.max(0, currentHighestBet - cpu.streetBet);
+      const totalPot = getTotalPotAmount();
+      const inHandCount = getInHandPlayers().length;
+
+      // 1. ハンド強度評価（マルチウェイ人数補正込み）
+      let handStrength = 0;
+      if (street === 'preflop') {
+        handStrength = evaluatePreflopStrength(cpu.cards[0], cpu.cards[1]);
+      } else {
+        const evalRes = evaluateBestHand([...cpu.cards, ...communityCards]);
+        const drawBonus = evaluateDrawBonus([...cpu.cards, ...communityCards]);
+        const baseMap = [0.20, 0.50, 0.72, 0.84, 0.89, 0.92, 0.96, 0.98, 0.99, 1.0];
+        handStrength = Math.min(0.99, baseMap[evalRes.category] + drawBonus);
+      }
+
+      // 複数人が残っているポットではやや慎重に評価
+      const multiwayPenalty = Math.max(0, (inHandCount - 2) * 0.04);
+      const jitter = (Math.random() - 0.5) * 0.13;
+      const effectiveStrength = Math.max(0.02, Math.min(0.99, handStrength - multiwayPenalty + jitter));
+      const isBluffing = Math.random() < cpu.bluffRate;
+
+      // 2. ベット・レイズに直面している場合（toCall > 0）
+      if (toCall > 0) {
+        const potOdds = toCall / (totalPot + toCall);
+        const foldThreshold = street === 'preflop'
+          ? (1 - cpu.vpipThreshold) * 0.82
+          : Math.max(0.24, potOdds + 0.15 - (cpu.callAggression - 0.5) * 0.25);
+
+        // スタックの大部分を要求される大ベットにはより厳しい基準を適用
+        const stackRatio = toCall / Math.max(1, cpu.stack);
+        const commitPenalty = stackRatio > 0.5 ? 0.12 : 0;
+
+        if (effectiveStrength < (foldThreshold + commitPenalty) && !isBluffing) {
+          // フォールド
+          cpu.folded = true;
+          cpu.hasActed = true;
+          saySeatQuote(seatIdx, 'fold');
+          setTableMessage(`${cpu.name} はフォールドしました。`);
+          activeTurnSeat = -1;
+          advanceTurnAfterAction(seatIdx);
+          return;
+        }
+
+        // レイズを返すか判定
+        const canRaise = cpu.stack > toCall + minRaiseIncrement;
+        const shouldRaise = canRaise && (effectiveStrength >= cpu.raiseThreshold || (isBluffing && Math.random() < 0.4));
+
+        if (shouldRaise) {
+          let targetTotal = Math.round((currentHighestBet + Math.max(minRaiseIncrement, totalPot * 0.55)) / 10) * 10;
+          targetTotal = Math.max(currentHighestBet + minRaiseIncrement, targetTotal);
+          targetTotal = Math.min(cpu.streetBet + cpu.stack, targetTotal);
+
+          const added = targetTotal - cpu.streetBet;
+          minRaiseIncrement = Math.max(minRaiseIncrement, targetTotal - currentHighestBet);
+          currentHighestBet = targetTotal;
+
+          for (const other of players) {
+            if (other.id !== seatIdx && !other.busted && !other.folded && !other.allIn) {
+              other.hasActed = false;
+            }
+          }
+
+          cpu.stack -= added;
+          cpu.streetBet = targetTotal;
+          cpu.totalHandBet += added;
+          if (cpu.stack === 0) cpu.allIn = true;
+          cpu.hasActed = true;
+
+          playChipSound(3);
+          if (cpu.allIn) {
+            saySeatQuote(seatIdx, 'allin');
+            setTableMessage(`${cpu.name} がオールイン（合計 $${cpu.streetBet.toLocaleString()}）を宣言！`);
+          } else {
+            saySeatQuote(seatIdx, 'raise');
+            setTableMessage(`${cpu.name} が合計 $${cpu.streetBet.toLocaleString()} にレイズしました！`);
+          }
+
+          activeTurnSeat = -1;
+          advanceTurnAfterAction(seatIdx);
+          return;
+        }
+
+        // コール実行
+        const pay = Math.min(cpu.stack, toCall);
+        cpu.stack -= pay;
+        cpu.streetBet += pay;
+        cpu.totalHandBet += pay;
+        if (cpu.stack === 0) cpu.allIn = true;
+        cpu.hasActed = true;
+
+        playChipSound(2);
+        saySeatQuote(seatIdx, 'call');
+        const callText = cpu.allIn ? `オールイン・コール（$${pay.toLocaleString()}）` : `コール（$${pay.toLocaleString()}）`;
+        setTableMessage(`${cpu.name} が ${callText} しました。`);
+
+        activeTurnSeat = -1;
+        advanceTurnAfterAction(seatIdx);
+        return;
+      }
+
+      // 3. ベットに直面していない場合（toCall === 0：チェックまたは新規ベット）
+      const canBet = cpu.stack >= bb;
+      const isSlowPlaying = effectiveStrength > 0.85 && Math.random() < cpu.slowPlayRate;
+      const shouldBet = canBet && !isSlowPlaying && (effectiveStrength >= cpu.raiseThreshold - 0.08 || isBluffing);
+
+      if (shouldBet) {
+        const ratio = effectiveStrength > 0.82 ? 0.7 : 0.5;
+        let betAmt = Math.max(bb, Math.round((totalPot * ratio) / 10) * 10);
+        betAmt = Math.min(cpu.stack, betAmt);
+
+        currentHighestBet = betAmt;
+        minRaiseIncrement = betAmt;
+
+        for (const other of players) {
+          if (other.id !== seatIdx && !other.busted && !other.folded && !other.allIn) {
+            other.hasActed = false;
+          }
+        }
+
+        cpu.stack -= betAmt;
+        cpu.streetBet = betAmt;
+        cpu.totalHandBet += betAmt;
+        if (cpu.stack === 0) cpu.allIn = true;
+        cpu.hasActed = true;
+
+        playChipSound(2);
+        if (cpu.allIn) {
+          saySeatQuote(seatIdx, 'allin');
+          setTableMessage(`${cpu.name} がオールイン（$${betAmt.toLocaleString()}）！`);
+        } else {
+          saySeatQuote(seatIdx, 'raise');
+          setTableMessage(`${cpu.name} が $${betAmt.toLocaleString()} ベットしました。`);
+        }
+
+        activeTurnSeat = -1;
+        advanceTurnAfterAction(seatIdx);
+        return;
+      }
+
+      // チェック実行
+      cpu.hasActed = true;
+      playCardSound();
+      saySeatQuote(seatIdx, 'check');
+      setTableMessage(`${cpu.name} はチェックしました。`);
+
+      activeTurnSeat = -1;
+      advanceTurnAfterAction(seatIdx);
+    }
+
+    // =========================================================================
+    // ターン遷移・ストリート進行・ショーダウン＆サイドポット分配
+    // =========================================================================
+
+    function advanceTurnAfterAction(lastSeatIdx) {
+      const inHand = getInHandPlayers();
+
+      // 1. 残り1人以外全員フォールド → 即座にその1人が全ポット獲得
+      if (inHand.length === 1) {
+        const winner = inHand[0];
+        const totalWon = getTotalPotAmount();
+        winner.stack += totalWon;
+
+        if (winner.id === 0 && totalWon > maxPotWonByPlayer) {
+          maxPotWonByPlayer = totalWon;
+        }
+        if (!winner.isHuman) {
+          saySeatQuote(winner.id, 'win');
+        }
+
+        playWinJingle();
+        setTableMessage(`全員フォールド！${winner.name} が $${totalWon.toLocaleString()} を獲得しました！`);
+        concludeHand();
+        return;
+      }
+
+      // 2. このストリートのベッティングラウンドが完了したかチェック
+      const actionable = getActionablePlayers();
+      const allActedAndMatched = actionable.every(
+        p => p.hasActed && p.streetBet === currentHighestBet
+      );
+
+      if (actionable.length === 0 || allActedAndMatched) {
+        // アクション可能なプレイヤーが1人以下（オールイン対決状態）なら残りカードを自動ランアウト
+        if (actionable.length <= 1) {
+          updateAllUI();
+          runOutRemainingBoard();
+          return;
+        }
+
+        // 次のストリート（Flop -> Turn -> River -> Showdown）へ進行
+        advanceToNextStreet();
+        return;
+      }
+
+      // 3. まだ未行動またはベット不足の次プレイヤーへ手番を回す
+      const nextSeat = getNextActionableSeat(lastSeatIdx);
+      activeTurnSeat = nextSeat;
+      updateAllUI();
+
+      if (activeTurnSeat === 0) {
+        const toCall = Math.max(0, currentHighestBet - players[0].streetBet);
+        setTableMessage(
+          toCall > 0
+            ? `あなたの番です（コール $${toCall.toLocaleString()} / レイズ / フォールド）`
+            : 'あなたの番です（チェック または ベット）'
+        );
+      } else {
+        setTableMessage(`${players[activeTurnSeat].name} が思考中...`);
+        scheduleCpuTurn(activeTurnSeat);
+      }
+    }
+
+    function advanceToNextStreet() {
+      const { bb } = getCurrentBlinds();
+      for (const p of players) {
+        p.streetBet = 0;
+        p.hasActed = false;
+      }
+      currentHighestBet = 0;
+      minRaiseIncrement = bb;
+
+      if (street === 'preflop') {
+        street = 'flop';
+        communityCards.push(deck.pop(), deck.pop(), deck.pop());
+        playCardSound();
+      } else if (street === 'flop') {
+        street = 'turn';
+        communityCards.push(deck.pop());
+        playCardSound();
+      } else if (street === 'turn') {
+        street = 'river';
+        communityCards.push(deck.pop());
+        playCardSound();
+      } else if (street === 'river') {
+        performShowdown();
+        return;
+      }
+
+      // ポストフロップはディーラー(D)の左隣から時計回りで最初に行動可能なプレイヤーが開始
+      const firstPostflopActor = getNextActionableSeat(dealerSeatIndex);
+      activeTurnSeat = firstPostflopActor;
+      updateAllUI();
+
+      if (activeTurnSeat === 0) {
+        setTableMessage('あなたの番です（チェック または ベット）');
+      } else if (activeTurnSeat !== -1) {
+        setTableMessage(`${players[activeTurnSeat].name} がボードを見て思考中...`);
+        scheduleCpuTurn(activeTurnSeat);
+      }
+    }
+
+    /**
+     * オールイン対決時の自動ランアウト（残りのボードカードを順番にオープン）
+     */
+    function runOutRemainingBoard() {
+      isBusy = true;
+      activeTurnSeat = -1;
+      for (const p of players) {
+        p.streetBet = 0;
+      }
+      currentHighestBet = 0;
+      revealAllShowdown = true;
+      updateAllUI();
+
+      const stepMs = isFastSpeed ? 450 : 850;
+      const stepDeal = () => {
+        if (communityCards.length < 3) {
+          street = 'flop';
+          communityCards.push(deck.pop(), deck.pop(), deck.pop());
+          playCardSound();
+          setTableMessage('オールイン対決！フロップが開かれました！');
+          updateAllUI();
+          actionTimer = setTimeout(stepDeal, stepMs);
+        } else if (communityCards.length === 3) {
+          street = 'turn';
+          communityCards.push(deck.pop());
+          playCardSound();
+          setTableMessage('運命のターンカード！');
+          updateAllUI();
+          actionTimer = setTimeout(stepDeal, stepMs);
+        } else if (communityCards.length === 4) {
+          street = 'river';
+          communityCards.push(deck.pop());
+          playCardSound();
+          setTableMessage('最後のリバーカードが開かれました！');
+          updateAllUI();
+          actionTimer = setTimeout(() => {
+            isBusy = false;
+            performShowdown();
+          }, stepMs);
+        } else {
+          isBusy = false;
+          performShowdown();
+        }
+      };
+
+      actionTimer = setTimeout(stepDeal, 500);
+    }
+
+    /**
+     * マルチウェイ・ショーダウン（メインポット＆サイドポット厳密計算・分配）
+     */
+    function performShowdown() {
+      street = 'showdown';
+      activeTurnSeat = -1;
+      isBusy = false;
+      revealAllShowdown = true;
+
+      const inHand = getInHandPlayers();
+      const evalMap = new Map();
+      for (const p of inHand) {
+        const ev = evaluateBestHand([...p.cards, ...communityCards]);
+        evalMap.set(p.id, ev);
+
+        // 自分の最高完成役記録を更新
+        if (p.id === 0 && ev.category > bestHandCategoryByPlayer) {
+          bestHandCategoryByPlayer = ev.category;
+          bestHandNameByPlayer = ev.name;
+        }
+      }
+
+      const pots = calculatePotBreakdown();
+      const winningsBySeat = [0, 0, 0, 0];
+      const highlightIds = new Set();
+      let mainPotWinnersText = '';
+
+      pots.forEach((potObj, potIdx) => {
+        const eligible = potObj.eligibleSeatIds
+          .map(id => players[id])
+          .filter(p => p && !p.folded && !p.busted);
+
+        if (eligible.length === 0) return;
+
+        let bestScore = -1;
+        for (const p of eligible) {
+          const sc = evalMap.get(p.id).score;
+          if (sc > bestScore) bestScore = sc;
+        }
+
+        const potWinners = eligible.filter(p => evalMap.get(p.id).score === bestScore);
+        const share = Math.floor(potObj.amount / potWinners.length);
+        const remainder = potObj.amount - share * potWinners.length;
+
+        potWinners.forEach((w, wIdx) => {
+          const prize = share + (wIdx === 0 ? remainder : 0);
+          winningsBySeat[w.id] += prize;
+          w.stack += prize;
+        });
+
+        // メインポット（potIdx === 0）の勝者カードとメッセージを記録
+        if (potIdx === 0) {
+          for (const w of potWinners) {
+            const ev = evalMap.get(w.id);
+            ev.best5.forEach(c => highlightIds.add(c.id));
+          }
+          const winnerNames = potWinners.map(w => w.name).join(' & ');
+          const winHandName = evalMap.get(potWinners[0].id).name;
+          mainPotWinnersText = `${winnerNames} が【${winHandName}】で勝利！`;
+        }
+      });
+
+      winningCardIds = highlightIds;
+
+      // セリフ更新
+      for (const p of inHand) {
+        if (!p.isHuman) {
+          saySeatQuote(p.id, winningsBySeat[p.id] > 0 ? 'win' : 'lose');
+        }
+      }
+
+      if (winningsBySeat[0] > 0) {
+        if (winningsBySeat[0] > maxPotWonByPlayer) {
+          maxPotWonByPlayer = winningsBySeat[0];
+        }
+        playWinJingle();
+      } else {
+        playChipSound(3);
+      }
+
+      const totalSummary = players
+        .filter(p => winningsBySeat[p.id] > 0)
+        .map(p => `${p.name}: +$${winningsBySeat[p.id].toLocaleString()}`)
+        .join(' / ');
+
+      setTableMessage(`${mainPotWinnersText}（${totalSummary}）`);
+      concludeHand();
+    }
+
+    /**
+     * ハンド終了共通処理（チップ$0になったプレイヤーの脱落判定）
+     */
+    function concludeHand() {
+      street = 'ended';
+      activeTurnSeat = -1;
+      for (const p of players) {
+        p.streetBet = 0;
+        p.totalHandBet = 0;
+        if (p.stack <= 0) {
+          p.stack = 0;
+          p.busted = true;
+        }
+      }
+
+      updateAllUI();
+      document.getElementById('actionControlsPanel').classList.add('hidden');
+      document.getElementById('nextHandPanel').classList.remove('hidden');
+
+      const alive = getAlivePlayers();
+      const nextBtn = document.getElementById('nextHandBtn');
+      if (players[0].busted || alive.length <= 1) {
+        nextBtn.textContent = '4人テーブル最終決着リザルトを見る 🏆';
+      } else {
+        nextBtn.textContent = `次のハンドを配る（残り ${alive.length} 人） ▶`;
+      }
+    }
+
+    // =========================================================================
+    // 最終決着モーダル＆Xシェア
+    // =========================================================================
+
+    function showMatchResultModal() {
+      const isPlayerChampion = !players[0].busted && getAlivePlayers().length === 1;
+
+      if (isPlayerChampion) {
+        playWinJingle();
+        document.getElementById('matchResultBadge').textContent = '4-MAX SALOON CHAMPION';
+        document.getElementById('matchResultTitle').textContent = '4人テーブル完全制覇！🏆';
+        document.getElementById('matchResultSub').textContent =
+          '牧場主BUCK・石油王J.R.・ギャンブラーDOCの3人をすべて破り、テーブルの全チップ($4,000)を制覇しました！';
+      } else {
+        document.getElementById('matchResultBadge').textContent = 'BUSTED OUT';
+        document.getElementById('matchResultTitle').textContent = '破産・敗退…';
+        document.getElementById('matchResultSub').textContent =
+          '1960年代テキサスの猛者たちにチップをすべて奪われてしまいました…';
+      }
+
+      document.getElementById('resTotalHands').textContent = `${handNumber} ハンド`;
+      document.getElementById('resMaxPot').textContent = `$${maxPotWonByPlayer.toLocaleString()}`;
+      document.getElementById('resBestHand').textContent = bestHandNameByPlayer;
+
+      const resultPhrase = isPlayerChampion ? '見事4人テーブルを完全制覇しました！🏆' : '惜しくも破産しました…！';
+      const tweetText =
+        `【LONE STAR HOLD'EM 1960】🤠♠️♥️\n` +
+        `1960年代テキサスの4人ポーカーテーブル（BUCK・J.R. VANCE・DOC）で対決し、${resultPhrase}\n` +
+        `決着：${handNumber}ハンド ／ 最大獲得ポット：$${maxPotWonByPlayer.toLocaleString()} ／ 最高役：${bestHandNameByPlayer}\n` +
+        `#テキサスホールデム #ポーカー #LoneStarHoldem\n`;
+
+      document.getElementById('shareMatchXBtn').href =
+        `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(window.location.href)}`;
+
+      const modal = document.getElementById('matchResultModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMatchResultModal() {
+      const modal = document.getElementById('matchResultModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // カードHTML生成＆全体UIレンダリング
+    // =========================================================================
+
+    function renderMiniOrStandardCard(card, isFaceUp, isSmallCpu = false, highlightState = 'normal') {
+      const sizeClasses = isSmallCpu
+        ? 'w-9 h-13 sm:w-11 sm:h-16 rounded-md'
+        : 'w-12 h-[68px] sm:w-15 sm:h-[84px] md:w-16 md:h-[92px] rounded-lg';
+
+      if (!isFaceUp) {
+        return `
+          <div class="card-back-lonestar ${sizeClasses} flex items-center justify-center shrink-0">
+            <div class="${isSmallCpu ? 'w-5 h-5' : 'w-7 h-7'} rounded-full border border-[#f5d06c]/80 bg-[#681015]/80 flex items-center justify-center">
+              <svg class="${isSmallCpu ? 'w-3 h-3' : 'w-4 h-4'} text-[#f5d06c] fill-current" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+          </div>
+        `;
+      }
+
+      const isRed = card.suit === 'h' || card.suit === 'd';
+      const colorClass = isRed ? 'text-[#9e1b22]' : 'text-[#1a1816]';
+      const rankStr = RANK_LABELS[card.rank];
+      const suitStr = SUIT_SYMBOLS[card.suit];
+
+      const extraClass =
+        highlightState === 'winner'
+          ? 'card-winner-highlight'
+          : highlightState === 'dimmed'
+            ? 'card-dimmed'
+            : 'anim-flip';
+
+      if (isSmallCpu) {
+        return `
+          <div class="playing-card ${extraClass} ${sizeClasses} p-1 flex flex-col justify-between shrink-0">
+            <div class="leading-none text-left ${colorClass}">
+              <div class="font-serif-tex text-[10px] sm:text-xs font-black tracking-tighter">${rankStr}</div>
+              <div class="text-[9px] leading-none">${suitStr}</div>
+            </div>
+            <div class="text-center ${colorClass} text-sm sm:text-base leading-none">${suitStr}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="playing-card ${extraClass} ${sizeClasses} p-1 sm:p-1.5 flex flex-col justify-between shrink-0">
+          <div class="leading-none text-left ${colorClass}">
+            <div class="font-serif-tex text-xs sm:text-sm font-black tracking-tighter">${rankStr}</div>
+            <div class="text-[11px] sm:text-xs leading-none">${suitStr}</div>
+          </div>
+
+          <div class="text-center ${colorClass} text-lg sm:text-2xl leading-none my-auto">
+            ${suitStr}
+          </div>
+
+          <div class="leading-none text-right rotate-180 ${colorClass}">
+            <div class="font-serif-tex text-xs sm:text-sm font-black tracking-tighter">${rankStr}</div>
+            <div class="text-[11px] sm:text-xs leading-none">${suitStr}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getHighlightState(cardId) {
+      if (winningCardIds.size === 0) return 'normal';
+      return winningCardIds.has(cardId) ? 'winner' : 'dimmed';
+    }
+
+    function updateAllUI() {
+      const { sb, bb } = getCurrentBlinds();
+      document.getElementById('handNumberDisplay').textContent = handNumber;
+      document.getElementById('sbDisplay').textContent = sb;
+      document.getElementById('bbDisplay').textContent = bb;
+
+      // ストリート＆ポット・サイドポット表示
+      const streetLabels = {
+        preflop: 'PRE-FLOP',
+        flop: 'FLOP',
+        turn: 'TURN',
+        river: 'RIVER',
+        showdown: 'SHOWDOWN',
+        ended: 'HAND END'
+      };
+      document.getElementById('streetBadge').textContent = streetLabels[street] || 'PRE-FLOP';
+
+      const pots = calculatePotBreakdown();
+      const totalPot = getTotalPotAmount();
+      if (pots.length <= 1) {
+        document.getElementById('potAmountText').textContent = `$${totalPot.toLocaleString()}`;
+        document.getElementById('sidePotBadge').classList.add('hidden');
+        document.getElementById('sidePotBadge').classList.remove('flex');
+      } else {
+        const mainPotAmt = pots[0].amount;
+        const sidePotTotal = pots.slice(1).reduce((s, p) => s + p.amount, 0);
+        document.getElementById('potAmountText').textContent = `$${mainPotAmt.toLocaleString()}`;
+        document.getElementById('sidePotBadge').classList.remove('hidden');
+        document.getElementById('sidePotBadge').classList.add('flex');
+        document.getElementById('sidePotAmountText').textContent = `$${sidePotTotal.toLocaleString()}`;
+      }
+
+      // コミュニティカード5枚描画
+      const commEl = document.getElementById('communityCardsContainer');
+      let commHtml = '';
+      for (let i = 0; i < 5; i++) {
+        if (i < communityCards.length) {
+          const c = communityCards[i];
+          commHtml += renderMiniOrStandardCard(c, true, false, getHighlightState(c.id));
+        } else {
+          commHtml += `<div class="card-slot-empty w-12 h-[68px] sm:w-15 sm:h-[84px] md:w-16 md:h-[92px] rounded-lg flex items-center justify-center text-[#d4a638]/25 font-western text-xs">★</div>`;
+        }
+      }
+      commEl.innerHTML = commHtml;
+
+      // 全4シートの描画更新
+      for (const p of players) {
+        const seatCard = document.getElementById(`seatCard_${p.id}`);
+        const stackEl = document.getElementById(`stackText_${p.id}`);
+        const betBadge = document.getElementById(`betBadge_${p.id}`);
+        const dealerBtn = document.getElementById(`dealerBtn_${p.id}`);
+        const posBadge = document.getElementById(`posBadge_${p.id}`);
+        const cardsEl = document.getElementById(`cardsContainer_${p.id}`);
+
+        stackEl.textContent = `$${p.stack.toLocaleString()}`;
+
+        // ディーラーボタン表示
+        dealerBtn.classList.toggle('hidden', p.id !== dealerSeatIndex || p.busted);
+
+        // ポジションバッジ（D / SB / BB / UTG）
+        if (p.positionLabel && !p.busted) {
+          posBadge.textContent = p.positionLabel;
+          posBadge.classList.remove('hidden');
+        } else {
+          posBadge.classList.add('hidden');
+        }
+
+        // ベット額バッジ
+        if (p.streetBet > 0) {
+          betBadge.textContent = p.allIn ? `ALL-IN $${p.streetBet.toLocaleString()}` : `BET $${p.streetBet.toLocaleString()}`;
+          betBadge.classList.remove('hidden');
+        } else if (p.allIn && !p.busted) {
+          betBadge.textContent = 'ALL-IN';
+          betBadge.classList.remove('hidden');
+        } else {
+          betBadge.classList.add('hidden');
+        }
+
+        // アクティブ手番の真鍮グロー＆フォールド半透明表示
+        seatCard.classList.toggle('seat-active-glow', activeTurnSeat === p.id);
+        seatCard.classList.toggle('opacity-55', p.folded && !p.busted);
+
+        if (!p.isHuman) {
+          const bustedOv = document.getElementById(`bustedOverlay_${p.id}`);
+          bustedOv.classList.toggle('hidden', !p.busted);
+        }
+
+        // ホールカード描画
+        if (p.busted || p.cards.length === 0) {
+          cardsEl.innerHTML = '';
+        } else if (p.isHuman) {
+          cardsEl.innerHTML = p.cards
+            .map(c => renderMiniOrStandardCard(c, true, false, getHighlightState(c.id)))
+            .join('');
+        } else {
+          // CPU：フォールド済みならカード伏せ（または薄く）、ショーダウン時かつ生存中なら表向きオープン！
+          const shouldReveal = revealAllShowdown && !p.folded;
+          cardsEl.innerHTML = p.cards
+            .map(c => renderMiniOrStandardCard(c, shouldReveal, true, shouldReveal ? getHighlightState(c.id) : 'normal'))
+            .join('');
+        }
+      }
+
+      // 自分の現在役リアルタイム表示更新
+      const me = players[0];
+      const rankBadge = document.getElementById('playerHandRankBadge');
+      if (!me.busted && !me.folded && me.cards.length === 2) {
+        rankBadge.classList.remove('hidden');
+        const currentEval = evaluateBestHand([...me.cards, ...communityCards]);
+        document.getElementById('playerHandRankText').textContent = currentEval.name;
+      } else if (me.folded) {
+        rankBadge.classList.remove('hidden');
+        document.getElementById('playerHandRankText').textContent = 'フォールド';
+      } else {
+        rankBadge.classList.add('hidden');
+      }
+
+      updateActionButtons();
+    }
+
+    function updateActionButtons() {
+      const me = players[0];
+      const canAct = activeTurnSeat === 0 && !isBusy && !me.busted && !me.folded && !me.allIn && street !== 'ended' && street !== 'showdown';
+
+      const foldBtn = document.getElementById('foldBtn');
+      const callCheckBtn = document.getElementById('callCheckBtn');
+      const raiseBtn = document.getElementById('raiseBtn');
+      const slider = document.getElementById('raiseSlider');
+      const sizingBar = document.getElementById('raiseSizingBar');
+
+      foldBtn.disabled = !canAct;
+      callCheckBtn.disabled = !canAct;
+
+      const toCall = Math.max(0, currentHighestBet - me.streetBet);
+      if (toCall === 0) {
+        callCheckBtn.textContent = 'チェック';
+      } else {
+        const pay = Math.min(me.stack, toCall);
+        callCheckBtn.textContent = pay >= me.stack ? `オールイン $${pay.toLocaleString()}` : `コール $${pay.toLocaleString()}`;
+      }
+
+      // 他にチップを持っているアクティブ相手がいる場合のみレイズ可能
+      const otherActionableCount = players.filter(p => p.id !== 0 && !p.busted && !p.folded && !p.allIn).length;
+      const maxPlayerTotal = me.streetBet + me.stack;
+      const minTargetTotal = Math.min(maxPlayerTotal, currentHighestBet + minRaiseIncrement);
+      const canRaise = canAct && me.stack > toCall && otherActionableCount > 0;
+
+      if (!canRaise) {
+        raiseBtn.disabled = true;
+        sizingBar.classList.add('opacity-45', 'pointer-events-none');
+        raiseBtn.textContent = currentHighestBet === 0 ? 'ベット' : 'レイズ';
+      } else {
+        raiseBtn.disabled = false;
+        sizingBar.classList.remove('opacity-45', 'pointer-events-none');
+
+        slider.min = minTargetTotal;
+        slider.max = maxPlayerTotal;
+        slider.step = 10;
+
+        let val = parseInt(slider.value, 10);
+        if (isNaN(val) || val < minTargetTotal) val = minTargetTotal;
+        if (val > maxPlayerTotal) val = maxPlayerTotal;
+        slider.value = val;
+
+        updateRaiseLabel(val);
+      }
+    }
+
+    function onRaiseSliderChange(val) {
+      updateRaiseLabel(parseInt(val, 10));
+    }
+
+    function updateRaiseLabel(totalAmount) {
+      document.getElementById('raiseAmountLabel').textContent = totalAmount.toLocaleString();
+      const me = players[0];
+      const maxPlayerTotal = me.streetBet + me.stack;
+      const raiseBtn = document.getElementById('raiseBtn');
+
+      if (totalAmount >= maxPlayerTotal) {
+        raiseBtn.textContent = `オールイン $${totalAmount.toLocaleString()}`;
+      } else if (currentHighestBet === 0) {
+        raiseBtn.textContent = `ベット $${totalAmount.toLocaleString()}`;
+      } else {
+        raiseBtn.textContent = `レイズ $${totalAmount.toLocaleString()}`;
+      }
+    }
+
+    function setRaisePreset(type) {
+      const slider = document.getElementById('raiseSlider');
+      const minVal = parseInt(slider.min, 10);
+      const maxVal = parseInt(slider.max, 10);
+      const me = players[0];
+      const toCall = Math.max(0, currentHighestBet - me.streetBet);
+      const potAfterCall = getTotalPotAmount() + toCall;
+
+      let target = minVal;
+      if (type === 'min') {
+        target = minVal;
+      } else if (type === 'half') {
+        target = Math.round((currentHighestBet + potAfterCall * 0.5) / 10) * 10;
+      } else if (type === 'pot') {
+        target = Math.round((currentHighestBet + potAfterCall) / 10) * 10;
+      } else if (type === 'allin') {
+        target = maxVal;
+      }
+
+      target = Math.min(maxVal, Math.max(minVal, target));
+      slider.value = target;
+      updateRaiseLabel(target);
+    }
+
+    // =========================================================================
+    // セリフ・設定トグルユーティリティ
+    // =========================================================================
+
+    function saySeatQuote(seatIdx, category) {
+      const p = players[seatIdx];
+      if (!p || p.isHuman || !p.quotes) return;
+      const list = p.quotes[category];
+      if (list && list.length > 0) {
+        const pick = list[Math.floor(Math.random() * list.length)];
+        const el = document.getElementById(`quoteText_${seatIdx}`);
+        if (el) el.textContent = pick;
+      }
+    }
+
+    function setTableMessage(text) {
+      document.getElementById('tableMessageText').textContent = text;
+    }
+
+    function toggleGameSpeed() {
+      isFastSpeed = !isFastSpeed;
+      document.getElementById('speedLabelText').textContent = isFastSpeed ? '高速' : '標準';
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+      if (soundEnabled) playChipSound(1);
+    }
+
+    function openHandRankModal() {
+      const modal = document.getElementById('handRankModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHandRankModal() {
+      const modal = document.getElementById('handRankModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 初期起動
+    window.addEventListener('DOMContentLoaded', resetMatch);
+  </script>
+</body>
+</html>
